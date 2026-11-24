@@ -14,7 +14,7 @@ from ._scanpy_ import filter_data
 
 from .. import util as ul
 from ..file import read_sc_atac, read_h5ad, save_h5ad
-from ..util import path, collection, set_inf_value, chrtype, add_cluster_info, generate_str
+from ..util import path, collection, set_inf_value, chrtype, add_column_info, generate_str
 
 __name__: str = "preprocessing_snapatac2"
 
@@ -578,7 +578,7 @@ def get_peak_matrix(
     import snapatac2 as snap
 
     # Add cell annotation information
-    adata.obs = add_cluster_info(adata.obs, cell_anno, groupby)
+    adata.obs = add_column_info(adata.obs, cell_anno, groupby)
 
     if groupby not in adata.obs.columns:
         ul.log(__name__).error(f"`{groupby}` is not in `adata.obs.columns`.")

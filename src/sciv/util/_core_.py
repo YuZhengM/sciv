@@ -686,9 +686,9 @@ def check_adata_get(adata: AnnData, layer: str = None, is_dense: bool = True, is
     return data
 
 
-def add_cluster_info(data: DataFrame, data_ref: DataFrame, cluster: str) -> DataFrame:
+def add_column_info(data: DataFrame, data_ref: DataFrame, need_col: str) -> DataFrame:
     """
-    Map a specific column (e.g., cluster) from data_ref to data aligned by index.
+    Map a specific column from data_ref to data aligned by index.
 
     Parameters
     ----------
@@ -696,17 +696,17 @@ def add_cluster_info(data: DataFrame, data_ref: DataFrame, cluster: str) -> Data
         Input DataFrame.
     data_ref : DataFrame, optional
         Reference DataFrame. Default is None.
-    cluster : str
-        Cluster column name.
+    need_col : str
+        A column that needs to be added
 
     Returns
     -------
     DataFrame
-        DataFrame with cluster information.
+        DataFrame with `need_col` information.
     """
     new_data: DataFrame = data.copy()
 
-    if data_ref is not None and cluster not in new_data.columns:
+    if data_ref is not None and need_col not in new_data.columns:
 
         new_data: DataFrame = pd.merge(new_data, data_ref, how="left", left_index=True, right_index=True)
 
@@ -724,9 +724,9 @@ def add_cluster_info(data: DataFrame, data_ref: DataFrame, cluster: str) -> Data
             if "barcodes_y" in new_data.columns:
                 new_data.drop("barcodes_y", axis=1, inplace=True)
 
-    if cluster not in new_data.columns:
-        log(__name__).error(f"`{cluster}` is not in `adata.obs.columns`.")
-        raise ValueError(f"`{cluster}` is not in `columns` ({new_data.columns}).")
+    if need_col not in new_data.columns:
+        log(__name__).error(f"`{need_col}` is not in `adata.obs.columns`.")
+        raise ValueError(f"`{need_col}` is not in `columns` ({new_data.columns}).")
 
     return new_data
 

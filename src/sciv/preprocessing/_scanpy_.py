@@ -11,7 +11,7 @@ from pandas import DataFrame
 from .. import util as ul
 from ..file import save_h5ad
 from ..tool import lsi, tf_idf
-from ..util import add_cluster_info, matrix_data, set_inf_value, collection, diff_method
+from ..util import add_column_info, matrix_data, set_inf_value, collection, diff_method
 
 __name__: str = "preprocessing_scanpy"
 
@@ -168,7 +168,7 @@ def get_difference_genes(
     import scanpy as sc
 
     # add cell annotation information
-    adata.obs = add_cluster_info(adata.obs, cell_anno, groupby)
+    adata.obs = add_column_info(adata.obs, cell_anno, groupby)
 
     if "log1p" not in adata.uns_keys():
         adata.uns["log1p"] = {}
