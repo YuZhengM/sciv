@@ -2,6 +2,7 @@
 
 import random
 import time
+import warnings
 from collections.abc import Collection
 from typing import Union, Tuple, Literal, Optional, Dict
 
@@ -991,9 +992,11 @@ def kl_divergence(data1: matrix_data, data2: matrix_data) -> float:
     data1 = to_dense(data1, is_array=True).flatten()
     data2 = to_dense(data2, is_array=True).flatten()
 
-    entropy = stats.entropy(data1, data2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        entropy = stats.entropy(data1, data2)
 
-    if np.isnan(entropy) or np.isinf(entropy):
+    if np.any(np.isnan(entropy)) or np.any(np.isinf(entropy)):
         entropy = _safe_kl_divergence_(data1, data2)
 
     return entropy
@@ -1432,14 +1435,14 @@ def _process_trait_(col_idx: int, variant: AnnData, regions_df: DataFrame, label
     return local_data_vals, local_row_indices, local_col_indices
 
 
-def overlap_sum(regions: AnnData, variants: dict, trait_info: DataFrame, n_jobs: int = -1) -> AnnData:
+def overlap_sum(regions: DataFrame, variants: dict, trait_info: DataFrame, n_jobs: int = -1) -> AnnData:
     """
     Overlap regional data and mutation data and sum the PP values of all mutations in a region as the values for that
     region.
 
     Parameters
     ----------
-    regions : AnnData
+    regions : DataFrame
         Data of peaks.
     variants : dict
         Data of variants.
@@ -1452,7 +1455,7 @@ def overlap_sum(regions: AnnData, variants: dict, trait_info: DataFrame, n_jobs:
     start_time = time.perf_counter()
 
     # Unique feature set
-    label_all = regions.var.index.tolist()
+    label_all = regions.index.tolist()
     # Peak number
     label_all_size: int = len(label_all)
 
@@ -1465,26 +1468,26 @@ def overlap_sum(regions: AnnData, variants: dict, trait_info: DataFrame, n_jobs:
     # Check column existence once
     required = {"chr", "start", "end"}
 
-    if not required.issubset(regions.var.columns):
+    if not required.issubset(regions.columns):
         ul.log(__name__).error(
-            f"The peaks information {regions.var.columns} in data `adata` must include three columns: `chr`, `start` "
+            f"The peaks information {regions.columns} in data `regions` must include three columns: `chr`, `start` "
             f"and `end`. (It is recommended to use the `read_sc_atac` method.)"
         )
         raise ValueError(
-            f"The peaks information {regions.var.columns} in data `adata` must include three columns: `chr`, `start` "
+            f"The peaks information {regions.columns} in data `regions` must include three columns: `chr`, `start` "
             f"and `end`. (It is recommended to use the `read_sc_atac` method.)"
         )
 
-    if "index" in regions.var.columns:
-        regions.var.rename(columns={"index": "index_x"}, inplace=True)
+    if "index" in regions.columns:
+        regions.rename(columns={"index": "index_x"}, inplace=True)
 
-    regions.var.rename_axis("index", inplace=True)
+    regions.rename_axis("index", inplace=True)
 
-    regions.var["start"] = regions.var["start"].astype(int)
-    regions.var["end"] = regions.var["end"].astype(int)
+    regions["start"] = regions["start"].astype(int)
+    regions["end"] = regions["end"].astype(int)
 
     regions_df = (
-        regions.var
+        regions
         .reset_index()
         .loc[:, ["index", "chr", "start", "end"]]
         .sort_values(["chr", "start", "end"])
@@ -1524,7 +1527,7 @@ def overlap_sum(regions: AnnData, variants: dict, trait_info: DataFrame, n_jobs:
         dtype=np.float32
     ).tocsr()
 
-    overlap_adata = AnnData(overlap_sparse, var=trait_info, obs=regions.var)
+    overlap_adata = AnnData(overlap_sparse, var=trait_info, obs=regions)
     overlap_adata.uns["is_overlap"] = True
     overlap_adata.uns["elapsed_time"] = time.perf_counter() - start_time
 

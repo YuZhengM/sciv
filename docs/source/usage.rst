@@ -146,7 +146,7 @@ When reading an H5AD file, ensure that the ``.var_name`` attribute of the file c
 
 .. code-block:: python
 
-    overlap_adata: AnnData = overlap_sum(adata, variants, trait_info)
+    overlap_adata: AnnData = overlap_sum(adata.var, variants, trait_info)
 
 
 1.2.5 Initialize TRS process

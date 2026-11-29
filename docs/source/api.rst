@@ -60,31 +60,6 @@ Tool (.tl)
 
 Tool function interface, including core computing functions such as algorithms, matrix operations, and random walks.
 
-Algorithm
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Algorithm related functions.
-
-.. automodule:: sciv.tl
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-Random Walk
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Random walk related functions.
-
-.. automodule:: sciv.tl
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-Matrix
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Matrix operation related functions.
-
 .. automodule:: sciv.tl
    :members:
    :undoc-members:

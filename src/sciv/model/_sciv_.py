@@ -585,7 +585,7 @@ def trs(
             )
 
     else:
-        overlap_adata: AnnData = overlap_sum(adata, variants, trait_info, n_jobs=n_jobs)
+        overlap_adata: AnnData = overlap_sum(adata.var, variants, trait_info, n_jobs=n_jobs)
 
     del variants, trait_info
 
@@ -887,7 +887,7 @@ def knock(
     knock_trait_info.index = knock_trait_info["id"].astype(str)
 
     def _get_trs_(_knock_variants_: dict):
-        knock_overlap_adata: AnnData = overlap_sum(sc_atac, _knock_variants_, knock_trait_info)
+        knock_overlap_adata: AnnData = overlap_sum(sc_atac.var, _knock_variants_, knock_trait_info)
         # intermediate score data, integration data
         knock_init_score: AnnData = calculate_init_score_weight(
             adata=sc_atac,

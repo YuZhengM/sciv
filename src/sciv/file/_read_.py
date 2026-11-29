@@ -672,7 +672,7 @@ def read_variants(
     repeat_symbol: str = "_#"
 ) -> Tuple[dict, DataFrame]:
     """
-    Read variant file set.
+    Read variant file sets.
 
     Parameters
     ----------
@@ -690,7 +690,7 @@ def read_variants(
     column_map : dict, optional
         Mapping of column names to facilitate mapping the corresponding column names
         in the mutation file to the specified column name information.
-        For example: `{0: "chr", 1: "position", 2: "rsId", 3: "pp"}`.
+        For example, `{0: "chr", 1: "position", 2: "rsId", 3: "pp"}`.
         Default is None.
     repeat_symbol : str, default="_#"
         Symbol used to distinguish duplicate trait names.
