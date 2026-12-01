@@ -107,6 +107,7 @@ View TRS result:
 Import SCIV package to view version and set cache file path.
 
 .. code-block:: python
+
     import sciv
 
     sciv.__version__
@@ -126,6 +127,7 @@ Read the scATAC-seq file using the ``sciv.fl.read_sc_atac`` function. This funct
 When reading an H5AD file, ensure that the ``.var_name`` attribute of the file contains peak information (e.g. chr1:21234-34123), where the delimiter can be specified using the ``peak_split_character`` parameter.
 
 .. code-block:: python
+
     import sciv
     import os
 
@@ -146,6 +148,7 @@ Read fine-mapping result data using the ``sciv.fl.read_variants`` function. This
     default ``"_#"``) will be added to one of the abbreviations.
 
 .. code-block:: python
+
     import sciv
     import os
 
