@@ -13,25 +13,27 @@ __name__: str = "download_core"
 
 from ..file import read_sc_atac, read_variants, read_h5ad
 
-file_method = ul.file_method(__name__, is_verbose=True)
 
-
-def _download_core_(filename: str, is_force: bool = False) -> None:
+def _download_core_(download_path: str, filename: str, is_force: bool = False) -> None:
     """
     Core function to download a file from the remote server to the local cache.
 
     Parameters
     ----------
+    download_path : str
+        The URI of the file to download.
     filename : str
         The name of the file to download.
     is_force : bool, optional
         If True, force re-download even if the file exists. Default is False.
     """
     cache_path = ul.project_cache_path
-    file_method.makedirs(cache_path)
+    ul.file_method(__name__).makedirs(cache_path)
 
-    download_file = f"https://bio.liclab.net/scvmap_static/sciv/{filename}"
-    file_method.download_file(download_file, os.path.join(cache_path, filename), is_force=is_force)
+    download_file = f"https://bio.liclab.net/scvmap_static/sciv/{download_path}"
+    ul.file_method(__name__, is_verbose=True).download_file(
+        download_file, os.path.join(cache_path, filename), is_force=is_force
+    )
 
 
 def download_sc_atac_file(is_force: bool = False) -> None:
@@ -47,7 +49,11 @@ def download_sc_atac_file(is_force: bool = False) -> None:
     --------
     >>> sciv.dl.download_sc_atac_file()
     """
-    _download_core_("GSE139369_ELM_sim_snapATAC2.h5ad", is_force)
+    _download_core_(
+        "case_data/simulate/GSE139369_ELM_sim.h5ad",
+        "GSE139369_ELM_sim.h5ad",
+        is_force
+    )
 
 
 def download_trait_file(is_force: bool = False) -> None:
@@ -63,9 +69,13 @@ def download_trait_file(is_force: bool = False) -> None:
     --------
     >>> sciv.dl.download_trait_file()
     """
-    _download_core_("example_traits.tar.gz", is_force)
+    _download_core_(
+        "case_data/simulate/GSE139369_ELM_sim_trait.tar.gz",
+        "GSE139369_ELM_sim_trait.tar.gz",
+        is_force
+    )
 
-    file_path = os.path.join(ul.project_cache_path, "example_traits.tar.gz")
+    file_path = os.path.join(ul.project_cache_path, "GSE139369_ELM_sim_trait.tar.gz")
 
     with tarfile.open(file_path, 'r:gz') as tar:
         tar.extractall(path=ul.project_cache_path)
@@ -84,7 +94,7 @@ def download_trs_file(is_force: bool = False) -> None:
     --------
     >>> sciv.dl.download_trs_file()
     """
-    _download_core_("trs.h5ad", is_force)
+    _download_core_("trs.h5ad", "trs.h5ad", is_force)
 
 
 def download_trs_score_file(is_force: bool = False) -> None:
@@ -100,7 +110,7 @@ def download_trs_score_file(is_force: bool = False) -> None:
     --------
     >>> sciv.dl.download_trs_score_file()
     """
-    _download_core_("trs_method_score.h5ad", is_force)
+    _download_core_("trs_method_score.h5ad", "trs_method_score.h5ad", is_force)
 
 
 def read_sc_atac_file() -> AnnData:
@@ -117,7 +127,7 @@ def read_sc_atac_file() -> AnnData:
     >>> adata = sciv.dl.read_sc_atac_file()
     """
     cache_path = ul.project_cache_path
-    file_path: str = os.path.join(cache_path, "GSE139369_ELM_sim_snapATAC2.h5ad")
+    file_path: str = os.path.join(cache_path, "GSE139369_ELM_sim.h5ad")
 
     if not os.path.exists(file_path):
         download_sc_atac_file()
@@ -139,13 +149,13 @@ def read_trait_file() -> Tuple[dict, DataFrame]:
     >>> variants, trait_info = sciv.dl.read_trait_file()
     """
     cache_path = ul.project_cache_path
-    file_path: str = os.path.join(cache_path, "example_traits")
+    file_path: str = os.path.join(cache_path, "GSE139369_ELM_sim_trait")
 
     if not os.path.exists(file_path):
         download_trait_file()
 
     variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
-    return read_variants(file_path, column_map=variant_column_map)
+    return read_variants(os.path.join(file_path, "hg19"), column_map=variant_column_map)
 
 
 def read_trs_file() -> AnnData:
