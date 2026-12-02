@@ -134,18 +134,13 @@ When reading an H5AD file, ensure that the ``.var_name`` attribute of the file c
     sciv.dl.download_sc_atac_file()
     adata = sciv.fl.read_sc_atac(os.path.join(sciv.ul.project_cache_path, "GSE139369_ELM_sim.h5ad"))
 
+
 Read fine-mapping result data using the ``sciv.fl.read_variants`` function. This function supports reading resources in the following formats:
 
     - A collection of trait data file paths, specified via the ``files`` parameter;
     - A base path for storing trait data, specified via the ``base_path`` parameter.
 
-    Each file corresponds to one trait or disease, with the file name abbreviation
-    used as the trait name. The file must contain the following columns:
-    `chr`, `position`, `rsId`, `pp`, which can be mapped from the columns
-    in the trait file via the ``column_map`` parameter (for example,
-    ``{0: "chr", 1: "position", 2: "rsId", 3: "pp"}``). If two files have the
-    same name abbreviation, a symbol and numerical value (``repeat_symbol``,
-    default ``"_#"``) will be added to one of the abbreviations.
+Each file corresponds to one trait or disease, with the file name abbreviation used as the trait name. The file must contain the following columns: `chr`, `position`, `rsId`, `pp`, which can be mapped from the columns in the trait file via the ``column_map`` parameter (for example, ``{0: "chr", 1: "position", 2: "rsId", 3: "pp"}``). If two files have the same name abbreviation, a symbol and numerical value (``repeat_symbol``, default ``"_#"``) will be added to one of the abbreviations.
 
 .. code-block:: python
 
@@ -155,6 +150,7 @@ Read fine-mapping result data using the ``sciv.fl.read_variants`` function. This
     sciv.dl.download_trait_file()
     variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
     variants, trait_info = sciv.fl.read_variants(os.path.join(sciv.ul.project_cache_path, "GSE139369_ELM_sim_trait", "hg19"), column_map=variant_column_map)
+
 
 1.2.2 PoissonVI process
 *****************************
