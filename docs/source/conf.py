@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent.parent
-sys.path[:0] = [str(HERE.parent / "src"), str(HERE.parent), str(HERE / "extensions")]
+sys.path[:0] = [str(HERE.parent / "src"), str(HERE.parent)]
 
 # -- Project information
 
@@ -26,6 +26,8 @@ extensions = [
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
     'sphinx.ext.intersphinx',
+    'sphinx.ext.napoleon',
+    'sphinx_autodoc_typehints',
 ]
 
 intersphinx_mapping = {
@@ -41,3 +43,42 @@ html_theme = 'sphinx_rtd_theme'
 
 # -- Options for EPUB output
 epub_show_urls = 'footnote'
+
+autodoc_mock_imports = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "matplotlib_venn",
+    "seaborn",
+    "scipy",
+    "scanpy",
+    "sklearn",
+    "networkx",
+    "palettable",
+    "colormap",
+    "easydev",
+    "h5py",
+    "hdf5plugin",
+    "mudata",
+    "PyComplexHeatmap",
+    "statannotations",
+    "magic",
+    "leidenalg",
+    "scvi",
+    "requests",
+    "yzm_file",
+    "yzm_log",
+    "harmonypy",
+    "gseapy",
+    "pysam",
+    "anndata",
+    "forceatlas2",
+    "louvain",
+    "snapatac2",
+    "numba",
+    "pynndescent",
+    "fa2_modified",
+    "psutil",
+    "zarr",
+    "adjustText",
+]
