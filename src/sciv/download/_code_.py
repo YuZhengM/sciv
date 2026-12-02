@@ -94,7 +94,11 @@ def download_trs_file(is_force: bool = False) -> None:
     --------
     >>> sciv.dl.download_trs_file()
     """
-    _download_core_("trs.h5ad", "trs.h5ad", is_force)
+    _download_core_(
+        "case_data/simulate/GSE139369_ELM_sim_sciv_trs.h5ad",
+        "GSE139369_ELM_sim_sciv_trs.h5ad",
+        is_force
+    )
 
 
 def download_trs_score_file(is_force: bool = False) -> None:
@@ -172,7 +176,7 @@ def read_trs_file() -> AnnData:
     >>> trs = sciv.dl.read_trs_file()
     """
     cache_path = ul.project_cache_path
-    file_path: str = os.path.join(cache_path, "trs.h5ad")
+    file_path: str = os.path.join(cache_path, "GSE139369_ELM_sim_sciv_trs.h5ad")
 
     if not os.path.exists(file_path):
         download_trs_file()
