@@ -3,16 +3,18 @@
 from typing import Optional, Tuple, Union, Any
 
 import numpy as np
+import pandas as pd
 from matplotlib.lines import Line2D
 from pandas import DataFrame
 from anndata import AnnData
 from matplotlib import pyplot as plt
 import matplotlib.dates as mdates
 import seaborn as sns
+from statannotations.Annotator import Annotator
 
 from .. import util as ul
 from ..preprocessing import adata_map_df
-from ..util import path, plot_color_types, collection, plot_end, plot_start
+from ..util import path, plot_color_types, collection, plot_end, plot_start, test_method_type
 
 __name__: str = "plot_line"
 
@@ -299,8 +301,8 @@ def roc_prc(
 
             # Calculate AUC
             order = np.argsort(recall)
-            auprc = float(np.trapz(precision[order], recall[order]))
-            auroc = float(np.trapz(tpr, fpr))
+            auprc = float(np.trapezoid(precision[order], recall[order]))
+            auroc = float(np.trapezoid(tpr, fpr))
             results[(element, method)] = {"auPRC": auprc, "auROC": auroc}
 
             # ROC curve
@@ -392,3 +394,161 @@ def roc_prc(
     plot_end(title, None, None, output, show, close)
 
     return axes, results
+
+
+def line_significance(
+    df: DataFrame,
+    x: str,
+    y: str,
+    hue: str,
+    x_name: str = None,
+    y_name: str = None,
+    anchor: str = None,
+    legend: str = None,
+    legend_list: list = None,
+    hue_order: list = None,
+    legend_gap: float = 1.15,
+    line_width: float = 1.5,
+    marker: str = "o",
+    marker_size: float = 4,
+    start_color_index: int = 0,
+    color_step_size: int = 1,
+    cmap: str = "set",
+    test: test_method_type = "Wilcoxon",
+    ci: Union[str, float] = "sd",
+    x_rotation: float = 0,
+    line_height: float = 0.01,
+    line_offset: float = 0.01,
+    y_limit: Tuple[float, float] = (0, 1),
+    colors: Union[list, dict] = None,
+    title: str = None,
+    output: path = None,
+    show: bool = False,
+    close: bool = True,
+    **kwargs: Any
+):
+    """
+    Create a line chart with error bars and statistical significance
+    annotations relative to an anchor group. Drop-in replacement for
+    `bar_significance` when the x-axis is an ordered trend (e.g. cell number).
+    """
+    fig, ax = plot_start()
+
+    # ---------- 数据筛选（与 bar_significance 一致）----------
+    if legend_list is not None:
+        new_data: DataFrame = df[df[hue].isin(legend_list)].copy()
+    else:
+        new_data: DataFrame = df.copy()
+
+    if legend is None:
+        legend = "category"
+
+    new_data.loc[:, legend] = new_data[hue].astype(str)
+
+    if hue_order is not None:
+        new_data[legend] = pd.Categorical(new_data[legend], categories=hue_order, ordered=True)
+        new_data = new_data.sort_values(by=legend)
+
+    hue_types = new_data[legend].unique().tolist()
+
+    # ---------- 颜色（与 bar_significance 一致，支持 list/dict/color 列/内置色板）----------
+    if colors is not None:
+        if isinstance(colors, list):
+            palette = colors
+        elif isinstance(colors, dict):
+            palette = []
+            for hue_type in hue_types:
+                if hue_type in colors:
+                    palette.append(colors[hue_type])
+                else:
+                    log.error(f"`{hue_type}` is not in `colors` ({colors})")
+                    raise ValueError(f"`{hue_type}` is not in `colors` ({colors})")
+        else:
+            log.error(f"`colors` ({colors}) must be a list or dict")
+            raise ValueError(f"`colors` ({colors}) must be a list or dict")
+    else:
+        if "color" in new_data.columns:
+            color_map = dict(zip(new_data[legend], new_data["color"]))
+            palette = [color_map[h] for h in hue_types]
+        else:
+            palette = [
+                plot_color_types[cmap][start_color_index + i * color_step_size]
+                for i in range(len(hue_types))
+            ]
+
+    palette_dict = dict(zip(hue_types, palette))
+
+    # ---------- 折线 ----------
+    ax.set_ylim(y_limit)
+
+    ax = sns.lineplot(
+        data=new_data,
+        x=x,
+        y=y,
+        hue=legend,
+        hue_order=hue_types,
+        palette=palette_dict,
+        marker=marker,
+        markersize=marker_size,
+        markeredgecolor="none",
+        linewidth=line_width,
+        errorbar=ci if isinstance(ci, str) else ("ci", ci),
+        ax=ax,
+        sort=True,
+        **kwargs
+    )
+
+    # ---------- 显著性标注（与 bar_significance 的 anchor 逻辑一致）----------
+    if anchor is not None:
+        box_pairs: list = []
+
+        x_list = sorted(new_data[x].unique(), key=str)
+
+        handles, class_list = ax.get_legend_handles_labels()
+
+        if anchor not in class_list:
+            log.error(f"`anchor` ({anchor}) is not in the plot legend ({class_list})")
+            raise ValueError(f"`anchor` ({anchor}) is not in the plot legend ({class_list})")
+
+        class_list = [c for c in class_list if c != anchor]
+
+        for x_ele in x_list:
+            for class_ele in class_list:
+                box_pairs.append(((x_ele, anchor), (x_ele, class_ele)))
+
+        log.info(f"box_pairs: {box_pairs}")
+
+        annotator = Annotator(
+            ax=ax,
+            data=new_data,
+            x=x,
+            y=y,
+            hue=legend,
+            hue_order=hue_types,
+            pairs=box_pairs
+        )
+        annotator.configure(
+            test=test, text_format="star",
+            line_height=line_height, line_offset=line_offset, line_width=0.7
+        )
+        annotator.apply_and_annotate()
+
+    # ---------- 样式 ----------
+    ax.tick_params(which="major", length=3, width=1.0, bottom=False)
+
+    for spine in ["top", "right"]:
+        ax.spines[spine].set_visible(False)
+
+    ax.spines["left"].set_linewidth(1)
+    ax.spines["bottom"].set_linewidth(1)
+    ax.grid(axis="y", ls="--", c="gray")
+    ax.set_axisbelow(True)
+
+    if x_rotation != 0:
+        ax.tick_params(axis="x", rotation=x_rotation)
+
+    plt.legend(loc="upper left", bbox_to_anchor=(0.0, legend_gap), ncol=4, frameon=False)
+
+    plot_end(title, x_name, y_name, output, show, close)
+
+    return ax

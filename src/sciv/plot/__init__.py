@@ -7,7 +7,7 @@ from ._bubble_ import bubble
 from ._graph_ import graph, communities_graph, network_two_types
 from ._heat_map_ import heatmap, heatmap_annotation
 from ._kde_ import kde
-from ._line_ import line, roc_prc
+from ._line_ import line, roc_prc, line_significance
 from ._pie_ import pie, pie_label
 from ._radar_ import radar, radar_base
 from ._mosaic_ import odds_ratio
@@ -42,6 +42,7 @@ __all__ = [
     "kde",
     "line",
     "roc_prc",
+    "line_significance",
     "pie",
     "pie_label",
     "radar",
