@@ -421,7 +421,7 @@ def trs(
             ul.log(__name__).warning(
                 "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
             )
-        elif depleted_threshold >= 0.2647586637677387:
+        elif depleted_threshold >= 0.4283885167922066:
             ul.log(__name__).warning(
                 f"Setting the `depleted_threshold` ({depleted_threshold}) parameter value too high is likely to affect "
                 f"the enrichment effect. It is recommended to lower this value."

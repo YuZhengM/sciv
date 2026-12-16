@@ -644,6 +644,8 @@ class RandomWalk:
                 ul.log(__name__).error("The ablation requires `cell_mutual_knn` to be in `cc_adata.layers`.")
                 raise ValueError("The ablation requires `cell_mutual_knn` to be in `cc_adata.layers`.")
 
+        golden_ratio = (math.sqrt(5) - 1) / 2
+
         if isinstance(enriched_threshold, float):
 
             if enriched_threshold <= 0 or enriched_threshold >= np.log1p(1):
@@ -657,8 +659,7 @@ class RandomWalk:
 
             self.enriched_threshold = enriched_threshold
         elif enriched_threshold == "golden":
-            golden_ratio = (1 + math.sqrt(5)) / 2
-            self.enriched_threshold = np.log1p(1) / (1 + 1 / golden_ratio)
+            self.enriched_threshold = np.log1p(1) * golden_ratio
         elif enriched_threshold == "half":
             self.enriched_threshold = np.log1p(1) / 2
         elif enriched_threshold == "e":
@@ -689,7 +690,7 @@ class RandomWalk:
                 ul.log(__name__).warning(
                     "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
                 )
-            elif depleted_threshold >= 0.2647586637677387:
+            elif depleted_threshold >= (np.log1p(1) * golden_ratio):
                 ul.log(__name__).warning(
                     f"Setting the `depleted_threshold` ({depleted_threshold}) parameter value too high is likely to "
                     f"affect the enrichment effect. It is recommended to lower this value."
@@ -700,8 +701,7 @@ class RandomWalk:
 
             self.depleted_threshold = depleted_threshold
         elif depleted_threshold == "golden":
-            golden_ratio = (1 + math.sqrt(5)) / 2
-            self.depleted_threshold = np.log1p(1) / (1 + golden_ratio)
+            self.depleted_threshold = np.log1p(1) * (1 - golden_ratio)
         else:
             ul.log(__name__).error(
                 "Invalid enrichment settings. The string type in the `depleted_threshold` parameter only supports "
