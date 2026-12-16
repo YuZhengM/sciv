@@ -430,7 +430,7 @@ def trs(
                 "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
             )
 
-    elif depleted_threshold == "golden":
+    elif depleted_threshold != "golden":
         ul.log(__name__).error(
             f"Invalid enrichment settings. The string type in the `depleted_threshold` ({depleted_threshold}) "
             "parameter only supports the following parameter 'golden',  Alternatively, "
