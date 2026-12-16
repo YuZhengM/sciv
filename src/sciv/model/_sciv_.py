@@ -123,7 +123,8 @@ def trs(
     max_seed_cell_rate: float = 0.05,
     credible_threshold: float = 0,
     diff_peak_value: diff_peak_optional = 'emp_effect',
-    enrichment_threshold: Union[enrichment_optional, float] = 'golden',
+    enriched_threshold: Union[enrichment_optional, float] = 'golden',
+    depleted_threshold: Union[Literal['golden'], float] = 'golden',
     is_ablation: bool = False,
     model_dir: Optional[path] = None,
     save_path: Optional[path] = None,
@@ -217,10 +218,11 @@ def trs(
     diff_peak_value : difference_peak_optional, default 'emp_effect'
         Specify the correction value in peak correction of clustering type differences.
         {'emp_effect', 'bayes_factor', 'emp_prob1'}
-    enrichment_threshold : Union[enrichment_optional, float], default 'golden'
+    enriched_threshold : Union[enrichment_optional, float], default 'golden'
         Only by setting a threshold for the standardized output TRS can a portion of the
         enrichment results be obtained. Parameters support string types {'golden', 'half', 'e', 'pi', 'none'},
         or valid floating-point types within the range of (0, log1p(1)).
+    depleted_threshold : Union['golden', float], default 'golden'
     is_ablation : bool, default False
         True represents obtaining the results of the ablation experiment. This parameter is limited by
         the `is_simple` parameter, and its effectiveness requires setting `is_simple` to `False`.
@@ -386,26 +388,57 @@ def trs(
     elif p > 3:
         ul.log(__name__).warning(f"Suggested value for `p` ({p}) is 1 or 2.")
 
-    if isinstance(enrichment_threshold, float):
+    if isinstance(enriched_threshold, float):
 
-        if enrichment_threshold <= 0 or enrichment_threshold >= np.log1p(1):
+        if enriched_threshold <= 0 or enriched_threshold >= np.log1p(1):
             ul.log(__name__).warning(
-                f"The `enrichment_threshold` ({enrichment_threshold}) parameter is not set within the range of "
+                f"The `enriched_threshold` ({enriched_threshold}) parameter is not set within the range of "
                 "(0, log1p(1)), this parameter will become invalid."
             )
             ul.log(__name__).warning(
-                "It is recommended to set the `enrichment_threshold` parameter to the 'golden' value."
+                "It is recommended to set the `enriched_threshold` parameter to the 'golden' value."
             )
 
-    elif enrichment_threshold not in ["golden", "half", "e", "pi", "none"]:
+    elif enriched_threshold not in ["golden", "half", "e", "pi", "none"]:
         ul.log(__name__).error(
-            f"Invalid enrichment settings. The string type in the `enrichment_threshold` ({enrichment_threshold}) "
+            f"Invalid enrichment settings. The string type in the `enriched_threshold` ({enriched_threshold}) "
             "parameter only supports the following parameter 'golden', 'half', 'e', 'pi', 'none',  Alternatively, "
             "input a floating-point type value within the range of (0, log1p(1))"
         )
         raise ValueError(
-            f"Invalid enrichment settings. The string type in the `enrichment_threshold` ({enrichment_threshold}) "
+            f"Invalid enrichment settings. The string type in the `enriched_threshold` ({enriched_threshold}) "
             "parameter only supports the following parameter 'golden', 'half', 'e', 'pi', 'none',  Alternatively, "
+            "input a floating-point type value within the range of (0, log1p(1))"
+        )
+
+    if isinstance(depleted_threshold, float):
+
+        if depleted_threshold <= 0 or depleted_threshold >= np.log1p(1):
+            ul.log(__name__).warning(
+                f"The `depleted_threshold` ({depleted_threshold}) parameter is not set within the range of "
+                "(0, log1p(1)), this parameter will become invalid."
+            )
+            ul.log(__name__).warning(
+                "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
+            )
+        elif depleted_threshold >= 0.2647586637677387:
+            ul.log(__name__).warning(
+                f"Setting the `depleted_threshold` ({depleted_threshold}) parameter value too high is likely to affect "
+                f"the enrichment effect. It is recommended to lower this value."
+            )
+            ul.log(__name__).warning(
+                "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
+            )
+
+    elif depleted_threshold == "golden":
+        ul.log(__name__).error(
+            f"Invalid enrichment settings. The string type in the `depleted_threshold` ({depleted_threshold}) "
+            "parameter only supports the following parameter 'golden',  Alternatively, "
+            "input a floating-point type value within the range of (0, log1p(1))"
+        )
+        raise ValueError(
+            f"Invalid enrichment settings. The string type in the `depleted_threshold` ({depleted_threshold}) "
+            "parameter only supports the following parameter 'golden',  Alternatively, "
             "input a floating-point type value within the range of (0, log1p(1))"
         )
 
@@ -451,7 +484,8 @@ def trs(
         "min_seed_cell_rate": min_seed_cell_rate,
         "max_seed_cell_rate": max_seed_cell_rate,
         "credible_threshold": credible_threshold,
-        "enrichment_threshold": enrichment_threshold,
+        "enriched_threshold": enriched_threshold,
+        "depleted_threshold": depleted_threshold,
         "diff_peak_value": diff_peak_value,
         "is_ablation": is_ablation,
         "model_dir": str(model_dir),
@@ -678,7 +712,8 @@ def trs(
             min_seed_cell_rate=min_seed_cell_rate,
             max_seed_cell_rate=max_seed_cell_rate,
             credible_threshold=credible_threshold,
-            enrichment_threshold=enrichment_threshold,
+            enriched_threshold=enriched_threshold,
+            depleted_threshold=depleted_threshold,
             is_ablation=is_ablation,
             is_simple=is_simple
         )
@@ -908,7 +943,8 @@ def knock(
             min_seed_cell_rate=params["min_seed_cell_rate"],
             max_seed_cell_rate=params["max_seed_cell_rate"],
             credible_threshold=params["credible_threshold"],
-            enrichment_threshold=params["enrichment_threshold"],
+            enriched_threshold=params["enriched_threshold"],
+            depleted_threshold=params["depleted_threshold"],
             is_ablation=False,
             is_simple=True
         )

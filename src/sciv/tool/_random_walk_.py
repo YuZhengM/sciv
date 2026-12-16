@@ -514,7 +514,8 @@ class RandomWalk:
         min_seed_cell_rate: float = 0.01,
         max_seed_cell_rate: float = 0.05,
         credible_threshold: float = 0,
-        enrichment_threshold: Union[enrichment_optional, float] = 'golden',
+        enriched_threshold: Union[enrichment_optional, float] = 'golden',
+        depleted_threshold: Union[Literal['golden'], float] = 'golden',
         benchmark_count: int = 10,
         is_ablation: bool = False,
         is_simple: bool = True
@@ -552,7 +553,7 @@ class RandomWalk:
         credible_threshold : float
             The threshold for determining the credibility of enriched cells in the context of
             enrichment, i.e. the threshold for judging enriched cells.
-        enrichment_threshold : Union[str, float]
+        enriched_threshold : Union[str, float]
             Only by setting a threshold for the standardized output TRS can a portion of the
             enrichment results be obtained. Parameters support string types {'golden', 'half', 'e', 'pi', 'none'}, or
             valid floating-point types within the range of (0, log1p(1)).
@@ -643,33 +644,73 @@ class RandomWalk:
                 ul.log(__name__).error("The ablation requires `cell_mutual_knn` to be in `cc_adata.layers`.")
                 raise ValueError("The ablation requires `cell_mutual_knn` to be in `cc_adata.layers`.")
 
-        if isinstance(enrichment_threshold, float):
+        if isinstance(enriched_threshold, float):
 
-            if enrichment_threshold <= 0 or enrichment_threshold >= np.log1p(1):
+            if enriched_threshold <= 0 or enriched_threshold >= np.log1p(1):
                 ul.log(__name__).warning(
-                    "The `enrichment_threshold` parameter is not set within the range of (0, log1p(1)), "
+                    "The `enriched_threshold` parameter is not set within the range of (0, log1p(1)), "
                     "this parameter will become invalid."
                 )
                 ul.log(__name__).warning(
-                    "It is recommended to set the `enrichment_threshold` parameter to the 'golden' value."
+                    "It is recommended to set the `enriched_threshold` parameter to the 'golden' value."
                 )
 
-            self.enrichment_threshold = enrichment_threshold
-        elif enrichment_threshold == "golden":
+            self.enriched_threshold = enriched_threshold
+        elif enriched_threshold == "golden":
             golden_ratio = (1 + math.sqrt(5)) / 2
-            self.enrichment_threshold = np.log1p(1) / (1 + 1 / golden_ratio)
-        elif enrichment_threshold == "half":
-            self.enrichment_threshold = np.log1p(1) / 2
-        elif enrichment_threshold == "e":
-            self.enrichment_threshold = np.log1p(1) / np.e
-        elif enrichment_threshold == "pi":
-            self.enrichment_threshold = np.log1p(1) / np.pi
-        elif enrichment_threshold == "none":
-            self.enrichment_threshold = np.log1p(1)
+            self.enriched_threshold = np.log1p(1) / (1 + 1 / golden_ratio)
+        elif enriched_threshold == "half":
+            self.enriched_threshold = np.log1p(1) / 2
+        elif enriched_threshold == "e":
+            self.enriched_threshold = np.log1p(1) / np.e
+        elif enriched_threshold == "pi":
+            self.enriched_threshold = np.log1p(1) / np.pi
+        elif enriched_threshold == "none":
+            self.enriched_threshold = np.log1p(1)
         else:
+            ul.log(__name__).error(
+                "Invalid enrichment settings. The string type in the `enriched_threshold` parameter only supports "
+                "the following parameter 'golden', 'half', 'e', 'pi', 'none',  Alternatively, input a floating-point "
+                "type value within the range of (0, log1p(1))"
+            )
             raise ValueError(
-                "Invalid enrichment settings. The string type in the `enrichment_threshold` parameter only supports "
-                "the following parameter 'golden', 'half', 'e', 'pi',  Alternatively, input a floating-point type "
+                "Invalid enrichment settings. The string type in the `enriched_threshold` parameter only supports "
+                "the following parameter 'golden', 'half', 'e', 'pi', 'none',  Alternatively, input a floating-point "
+                "type value within the range of (0, log1p(1))"
+            )
+
+        if isinstance(depleted_threshold, float):
+
+            if depleted_threshold <= 0 or depleted_threshold >= np.log1p(1):
+                ul.log(__name__).warning(
+                    f"The `depleted_threshold` ({depleted_threshold}) parameter is not set within the range of "
+                    "(0, log1p(1)), this parameter will become invalid."
+                )
+                ul.log(__name__).warning(
+                    "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
+                )
+            elif depleted_threshold >= 0.2647586637677387:
+                ul.log(__name__).warning(
+                    f"Setting the `depleted_threshold` ({depleted_threshold}) parameter value too high is likely to "
+                    f"affect the enrichment effect. It is recommended to lower this value."
+                )
+                ul.log(__name__).warning(
+                    "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
+                )
+
+            self.depleted_threshold = depleted_threshold
+        elif depleted_threshold == "golden":
+            golden_ratio = (1 + math.sqrt(5)) / 2
+            self.depleted_threshold = np.log1p(1) / (1 + golden_ratio)
+        else:
+            ul.log(__name__).error(
+                "Invalid enrichment settings. The string type in the `depleted_threshold` parameter only supports "
+                "the following parameter 'golden',  Alternatively, input a floating-point type "
+                "value within the range of (0, log1p(1))"
+            )
+            raise ValueError(
+                "Invalid enrichment settings. The string type in the `depleted_threshold` parameter only supports "
+                "the following parameter 'golden',  Alternatively, input a floating-point type "
                 "value within the range of (0, log1p(1))"
             )
 
@@ -1442,18 +1483,20 @@ class RandomWalk:
 
             # This step is only executed if it contains cell clustering type weights
             if label == "run_en" or label == "run_en_ablation_nsw" or label == "run_en_ablation_m_knn":
-                _enrichment_index_ = trs_score[:, i] > self.enrichment_threshold
+                _enriched_index_ = trs_score[:, i] > self.enriched_threshold
 
-                if np.any(_enrichment_index_):
+                if np.any(_enriched_index_):
                     # Ratio of cell clustering types enriched by threshold
-                    _, _clustering_map_ = self._get_seed_cell_clustering_weight_(_enrichment_index_)
+                    _, _clustering_map_ = self._get_seed_cell_clustering_weight_(_enriched_index_)
                     _clustering_weight_ = cell_anno["clusters"].map(_clustering_map_)
                     _clustering_weight_ = mean_symmetric_scale(_clustering_weight_, is_verbose=False)
                     _clustering_weight_mean_ = _clustering_weight_.mean()
                     # Correction score
                     cell_value_credible += (_clustering_weight_ - _clustering_weight_mean_)
 
-            trait_cell_enrichment[:, i][cell_value_credible > self.credible_threshold] = 1
+            _depleted_index_ = trs_score[:, i] < self.depleted_threshold
+
+            trait_cell_enrichment[:, i][(cell_value_credible > self.credible_threshold) & ~_depleted_index_] = 1
             trait_cell_credible[:, i] = cell_value_credible
 
         # Process each trait in parallel, backend='threading' can effectively prevent the read-only parameter issue caused by copying in loky multi-process mode
