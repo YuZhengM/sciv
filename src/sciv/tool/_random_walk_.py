@@ -557,6 +557,9 @@ class RandomWalk:
             Only by setting a threshold for the standardized output TRS can a portion of the
             enrichment results be obtained. Parameters support string types {'golden', 'half', 'e', 'pi', 'none'}, or
             valid floating-point types within the range of (0, log1p(1)).
+            'golden': 0.6180339887498949
+        depleted_threshold : Union[str, float]
+            'golden': 0.2647586637677387
         benchmark_count : int
             Number of benchmark runs.
         is_ablation : bool
