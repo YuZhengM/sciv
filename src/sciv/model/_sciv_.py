@@ -23,7 +23,8 @@ from ..util import (
     collection,
     to_sparse,
     diff_peak_optional,
-    project_name
+    project_name,
+    number
 )
 
 __name__: str = "model_core"
@@ -390,7 +391,7 @@ def trs(
     elif p > 3:
         ul.log(__name__).warning(f"Suggested value for `p` ({p}) is 1 or 2.")
 
-    if isinstance(enriched_threshold, float):
+    if isinstance(enriched_threshold, number):
 
         if enriched_threshold <= 0 or enriched_threshold >= np.log1p(1):
             ul.log(__name__).warning(
@@ -413,7 +414,7 @@ def trs(
             "input a floating-point type value within the range of (0, log1p(1))"
         )
 
-    if isinstance(depleted_threshold, float):
+    if isinstance(depleted_threshold, number):
 
         if depleted_threshold < 0 or depleted_threshold >= np.log1p(1):
             ul.log(__name__).warning(

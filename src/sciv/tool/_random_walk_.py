@@ -16,7 +16,7 @@ import numpy as np
 from anndata import AnnData
 from pandas import DataFrame
 
-from . import mean_symmetric_scale, min_max_norm, perturb_data
+from . import mean_symmetric_scale, min_max_norm
 
 from .. import util as ul
 from ..util import (
@@ -27,7 +27,8 @@ from ..util import (
     check_adata_get,
     enrichment_optional,
     check_gpu_availability,
-    sparse_data
+    sparse_data,
+    number
 )
 
 __name__: str = "tool_random_walk"
@@ -649,7 +650,7 @@ class RandomWalk:
 
         golden_ratio = (math.sqrt(5) - 1) / 2
 
-        if isinstance(enriched_threshold, float):
+        if isinstance(enriched_threshold, number):
 
             if enriched_threshold <= 0 or enriched_threshold >= np.log1p(1):
                 ul.log(__name__).warning(
@@ -683,7 +684,7 @@ class RandomWalk:
                 "type value within the range of (0, log1p(1))"
             )
 
-        if isinstance(depleted_threshold, float):
+        if isinstance(depleted_threshold, number):
 
             if depleted_threshold < 0 or depleted_threshold >= np.log1p(1):
                 ul.log(__name__).warning(
