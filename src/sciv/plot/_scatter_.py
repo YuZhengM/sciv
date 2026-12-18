@@ -539,7 +539,7 @@ def volcano(
     df: DataFrame,
     x: str,
     y: str,
-    size: int = 3,
+    size: float = 3,
     palette: Optional[list] = None,
     labels: Optional[list] = None,
     label_texts: Optional[list] = None,
