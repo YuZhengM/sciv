@@ -415,10 +415,10 @@ def trs(
 
     if isinstance(depleted_threshold, float):
 
-        if depleted_threshold <= 0 or depleted_threshold >= np.log1p(1):
+        if depleted_threshold < 0 or depleted_threshold >= np.log1p(1):
             ul.log(__name__).warning(
                 f"The `depleted_threshold` ({depleted_threshold}) parameter is not set within the range of "
-                "(0, log1p(1)), this parameter will become invalid."
+                "[0, log1p(1)), this parameter will become invalid."
             )
             ul.log(__name__).warning(
                 "It is recommended to set the `depleted_threshold` parameter to the 'golden' value."
